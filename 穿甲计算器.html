@@ -128,7 +128,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 <body>
 <div class="wrap">
   <div class="credit">
-    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.5</span></span>
+    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.5.1</span></span>
     <span class="sep">·</span>
     <a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 非商业转载须署名
     <button class="upd" id="btnCheckUpd" type="button">检查更新</button>
@@ -227,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
   </div>
 
   <div class="foot">
-    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.5</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
+    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.5.1</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
     © 2026 繁星攻略组 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 转载请保留署名与仓库链接
   </div>
 </div>
@@ -240,7 +240,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.5';
+const MY_VER   = 'V1.5.1';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
@@ -311,6 +311,11 @@ function dmgCoefAt(keys, distM, rngM){
 function sgn(n){
   n = Math.round(n);
   return (n < 0 ? '−' : '+') + Math.abs(n);
+}
+// 衰减系数按曲线原值显示（4 位有效小数，去掉末尾 0），避免 0.6996 被 toFixed(3) 四舍五入成 0.700
+function f4(v){
+  const s = (+v).toFixed(4).replace(/\.?0+$/, '');
+  return s === '' || s === '-' ? '0' : s;
 }
 function effArmor(anti, ratio){
   return anti * Math.min(1.21 - 50 / (200 * ratio + 45), 1.0);
@@ -384,14 +389,14 @@ function drawCurve(o){
   // 点位标注（靠右则翻转到左侧）
   const labX = xr > 2.3 ? px(Math.min(3,xr)) - 10 : px(Math.min(3,xr)) + 10;
   const anch = xr > 2.3 ? 'end' : 'start';
-  s.push(`<text x="${labX.toFixed(1)}" y="${(cy-12).toFixed(1)}" font-size="12" font-weight="600" fill="${col}" text-anchor="${anch}">${o.dist} m · ${coef.toFixed(4)}</text>`);
+  s.push(`<text x="${labX.toFixed(1)}" y="${(cy-12).toFixed(1)}" font-size="12" font-weight="600" fill="${col}" text-anchor="${anch}">${o.dist} m · ${f4(coef)}</text>`);
   s.push(`<text x="${W-R}" y="${T+12}" font-size="11" fill="#9aa1a9" text-anchor="end">${o.bname} · ${curveKey(o.cal, o.bname)}</text>`);
   s.push(`<text x="${(L+W-R)/2}" y="${H-4}" font-size="11" fill="#9aa1a9" text-anchor="middle">距离 ÷ 射程</text>`);
   wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Microsoft YaHei,system-ui,sans-serif">${s.join('')}</svg>`;
   const eff = o.pen * coef;
   legend.innerHTML = `<span>曲线 <b>${curveKey(o.cal, o.bname)}</b></span>`
     + `<span>当前距离 <b>${o.dist} m</b></span>`
-    + `<span>衰减系数 <b>${coef.toFixed(4)}</b></span>`
+    + `<span>衰减系数 <b>${f4(coef)}</b></span>`
     + `<span>有效穿透 <b>${eff.toFixed(1)} / ${o.pen}</b></span>`
     + `<span>3× 射程外按 Constant 钳制</span>`;
 }
@@ -563,13 +568,13 @@ function calc(){
   const pTxt = sgn(power);
 
   const metrics = [
-    ['击穿伤害', (base * f0).toFixed(2), `${dmg}${pTxt} × 距离 ${dcoef.toFixed(3)} × 护甲 ${f0.toFixed(3)}`],
-    ['未击穿（钝伤）', blunt.toFixed(2), `× 距离 ${dcoef.toFixed(3)} × 钝伤 ${blockF}`],
+    ['击穿伤害', (base * f0).toFixed(2), `${dmg}${pTxt} × 距离 ${f4(dcoef)} × 护甲 ${f0.toFixed(3)}`],
+    ['未击穿（钝伤）', blunt.toFixed(2), `× 距离 ${f4(dcoef)} × 钝伤 ${blockF}`],
     ['每发掉耐久', per.toFixed(2),
       `甲伤 ${ad}${(blArm||0) ? '（'+(+adRaw.toFixed(2))+sgn(blArm)+'）' : ''} × 损毁 ${destruct}（头 / 胸，未计距离）`],
     ['有效穿透', penEff.toFixed(1),
-      `标称 ${pen}${(blPen||0) ? '（'+(+penRaw.toFixed(1))+sgn(blPen)+'）' : ''} × 穿透衰减 ${coef.toFixed(3)} · 最低 ${minPen.toFixed(1)}`],
-    ['伤害衰减', dcoef.toFixed(3),
+      `标称 ${pen}${(blPen||0) ? '（'+(+penRaw.toFixed(1))+sgn(blPen)+'）' : ''} × 穿透衰减 ${f4(coef)} · 最低 ${minPen.toFixed(1)}`],
+    ['伤害衰减', f4(dcoef),
       dmgInfo ? `${dmgInfo.label} · 按射程 ${blRange}m 归一化${dmgInfo.note ? ' · ' + dmgInfo.note : ''}`
               : '该武器无伤害曲线数据，按 1.000 计'],
     ['穿甲概率', broken0 ? '100%' : (p0 * 100).toFixed(1) + '%',
@@ -597,7 +602,7 @@ function calc(){
   drawCurve({ cal, bname, pen, dmg, power, rng, throughF, wname: w[0], dist });
   document.getElementById('distV').textContent = dist;
   document.getElementById('distInfo').textContent =
-    `射程 ${rng} m · 穿透 x ${xr.toFixed(2)} → ${coef.toFixed(3)} · 伤害曲线 → ${dcoef.toFixed(3)} · 有效穿透 ${penEff.toFixed(1)} / ${pen}`
+    `射程 ${rng} m · 穿透 x ${xr.toFixed(2)} → ${f4(coef)} · 伤害曲线 → ${f4(dcoef)} · 有效穿透 ${penEff.toFixed(1)} / ${pen}`
     + (atFloor ? ' · 穿透已到衰减底' : '');
   document.getElementById('metrics').innerHTML = metrics.map((m, i) =>
     `<div class="m${i === 0 ? ' hl' : ''}"><div class="k">${m[0]}</div><div class="v">${m[1]}</div><div class="n">${m[2]}</div></div>`
@@ -639,7 +644,7 @@ function calc(){
   if (elInfo) elInfo.textContent =
     `${w[0]}（武器 ${sgn(wBase)}）· ${blName}（枪管 ${sgn(blDelta)}`
       + `${(blPen||0)?' · 穿透 '+sgn(blPen):''}${(blArm||0)?' · 甲伤 '+sgn(blArm):''}）`
-      + `= 击发威力 ${sgn(wBase + blDelta)} · 射程 ${blRange}m · 距离 ${dist}m（穿透衰减 ${coef.toFixed(3)} / 伤害 ${dcoef.toFixed(3)}）`
+      + `= 击发威力 ${sgn(wBase + blDelta)} · 射程 ${blRange}m · 距离 ${dist}m（穿透衰减 ${f4(coef)} / 伤害 ${f4(dcoef)}）`
     + ` → ${bname}（${cal}）：穿透 ${pen} / 伤害 ${dmg} / 甲伤 ${ad} / 钝伤系数 ${blockF}`;
   if (elInfo2) elInfo2.textContent =
     `${aname}（${lv} 级 · ${mat}）：抗穿 ${anti} / 耐久 ${dcur.toFixed(1)} / ${dmax.toFixed(1)} / 损毁 ${destruct}`;
@@ -754,7 +759,7 @@ function cmpVer(a, b){
   });
 })();
 
-const FX_BUILD='fx-abi-20261201-b7e4a213';
+const FX_BUILD='fx-abi-20261201-e8dae0e8';
 
 
 (function(){
