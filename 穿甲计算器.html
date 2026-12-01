@@ -240,7 +240,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.5.1';
+const MY_VER   = 'V1.6';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
@@ -321,23 +321,30 @@ function effArmor(anti, ratio){
   return anti * Math.min(1.21 - 50 / (200 * ratio + 45), 1.0);
 }
 
-// ⚠ 工程约定，非已证结论。代码里 [伤害事件+0x870] → +0x130 这个字节的语义至今未定，
-// 取值域也不是 0–7 的部位枚举（11-19 快照统计以 0x80/0x40/0xC0 等 16 的倍数为主）。
-// 这里按"头戴件走 0.31 支 / 躯干甲走 4.07% 支"的映射实现，见 ABI_穿甲概率机制.md §〇·2。
+// 部位编码 = 这件护甲的「主防护部位」，1-based，与命中哪个部位无关（2026-12-01 定）。
+// 来源：ABI_穿透概率_全汇总.md §十 / ABI_穿甲概率机制.md §二·六
+//   1 头盔 / 2 胸甲 / 8 面罩 —— 代码 0x145918F01 与 0x145918F06 跳同一地址，1 与 8 同支
+//   腿甲未实装，其编码（6/7）与胸甲 1–4 级同支，取值不影响结果
 function partCode(type){
   if (type === '头盔') return 1;
   if (type === '护甲') return 2;
-  return 8;                        // 面罩 / 腿甲 → 与 8 同支
+  if (type === '面罩') return 8;
+  if (type === '腿甲') return 6;   // 未实装；6 与 2 同走 4.07% 支
+  return 0;
 }
 function prob(gap, level, ratio, code){
-  if (gap <= 0) return 1;          
-  if (ratio > 0.9999) return 0;    
-  if (code === 2 && level >= 5) return 0;   
+  if (gap <= 0) return 1;                  // X ≥ S：必穿（二值分支同样在这里返回）
+  if (ratio > 0.9999) return 0;            // 满耐久锁死
+  if (code === 2 && level >= 5) return 0;  // 5–6 级胸甲：二值，X < S 即 0
   const special = (code === 1 || code === 8);
-  if (gap <= 10) return special ? Math.max(0, 0.31 - 0.02 * gap)
-                                : Math.max(0, (21 - gap) * 0.0407166);
-  if (gap <= 15) return special ? 0 : 0.0316 * Math.sqrt(21 - gap);
-  return 0;
+  let p;
+  if (gap <= 10)      p = special ? 0.31 - 0.02 * gap
+                                  : (21 - gap) * 0.0407166;
+  else if (gap <= 15) p = special ? 0 : 0.0316196 * Math.sqrt(21 - gap);
+  else return 0;
+  if (p < 0) p = 0;            // 0x145919008
+  if (p > 0.8999) p = 1;       // 0x14591900E 的钳制（本表最大值 0.855，实际不触发）
+  return p;
 }
 function scale(K){
   if (K <= -10) return 0.60;
@@ -581,8 +588,10 @@ function calc(){
       broken0 ? '护甲失效，必定击穿'
       : (Kp0 < 0 && ratio0 > 0.9999) ? '满耐久：必定打不进'
       : (pCode === 2 && lv >= 5) ? '5–6 级胸甲：二值判定（无概率）'
-      : pCode === 2 ? '胸甲 1–4 级：概率判定'
-      : pCode === 1 ? '头盔：全等级概率判定' : '面罩/未覆盖：概率判定'],
+      : pCode === 2 ? '胸甲 1–4 级：概率判定（4.07% 支）'
+      : pCode === 1 ? '头盔：全等级概率判定（0.31 支）'
+      : pCode === 8 ? '面罩：全等级概率判定（与头盔同支）'
+      : '腿甲（未实装）：与胸甲 1–4 级同支'],
     ['穿体概率', (bodyProb * 100).toFixed(0) + '%', '另计：穿过人体继续飞行'],
     (() => {
       const o = { cal, bname, pen, dmg, power, rng, throughF, wname: w[0] };
