@@ -123,12 +123,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;
   padding:9px 12px;font-size:12.5px;line-height:1.75;margin-top:12px}
+/* ===== 移动端最小适配（≤720px）：不改设计语言，只保证可用 ===== */
+@media (max-width:720px){
+  .wrap{padding:14px 12px 36px}
+  .card{padding:14px 14px;margin-bottom:12px}
+  .card h2{font-size:14px;margin-bottom:10px}
+  .grid{gap:10px}
+  .metrics{gap:8px}
+  .m{padding:10px 11px}
+  .m .v{font-size:17px}
+  .m .k{font-size:11px}
+  #table{table-layout:auto;min-width:520px}
+  .scroll{max-height:none;border-radius:6px}
+  .curvelegend{gap:10px;font-size:11px}
+  .foot{font-size:11px;line-height:1.8;margin-top:16px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="credit">
-    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.6.1</span></span>
+    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.6.2</span></span>
     <span class="sep">·</span>
     <a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 非商业转载须署名
     <button class="upd" id="btnCheckUpd" type="button">检查更新</button>
@@ -227,7 +242,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
   </div>
 
   <div class="foot">
-    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.1</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
+    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.2</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
     © 2026 繁星攻略组 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 转载请保留署名与仓库链接
   </div>
 </div>
@@ -240,7 +255,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.6.1';
+const MY_VER   = 'V1.6.2';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
