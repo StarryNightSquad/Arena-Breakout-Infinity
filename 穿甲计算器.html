@@ -128,7 +128,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 <body>
 <div class="wrap">
   <div class="credit">
-    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.5.1</span></span>
+    <span>本工具由<b class="brand">「繁星攻略组」</b>提供<span class="ver" id="verBadge">V1.6.1</span></span>
     <span class="sep">·</span>
     <a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 非商业转载须署名
     <button class="upd" id="btnCheckUpd" type="button">检查更新</button>
@@ -219,7 +219,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
       <p><b>甲伤不随距离变化</b>（已确认）：<code>GetArmorDamageScale</code> 只读护甲对象上的伤害系数并夹到 ≥ 0，
         链路里没有距离项。同一颗子弹贴脸打和 50 m 外打，掉的耐久完全一样。</p>
       <p><b>毁甲系数按部位分两档</b>：<b>头部与胸部 1.0</b>，<b>腹部与四肢一律 0.3</b>。本表的掉耐久按 1.0 计算；打腹部或四肢能多撑约 3.3 倍。</p>
-      <p><b>伤害扩散倍率（存疑）</b>：四肢扩散倍率 0.8 倍，腹部扩散倍率 1.2 倍。</p>
+      <p><b>伤害扩散倍率</b>：四肢 0.8 倍，腹部 <b>1.5 倍</b>（三个角色模板一致，见伤害扩散机制 §11.3）。</p>
       <p><b>满耐久打不进</b>：抗穿随耐久衰减，满耐久时判定用抗穿 = 标称抗穿；
         源码里另有 <code>t &gt; 0.9999 → 概率 0</code> 的锁，所以<b>首发即使差几点也必定不穿</b>，掉 1 点耐久才开始有概率。</p>
       <p><b>5–6 级胸甲</b>为二值判定：Kp ≥ 0 必穿，Kp &lt; 0 完全不穿，没有中间概率；<b>头盔不分等级，一律走概率判定</b>。</p>
@@ -227,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
   </div>
 
   <div class="foot">
-    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.5.1</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
+    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.1</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
     © 2026 繁星攻略组 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 转载请保留署名与仓库链接
   </div>
 </div>
@@ -240,7 +240,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.6';
+const MY_VER   = 'V1.6.1';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
