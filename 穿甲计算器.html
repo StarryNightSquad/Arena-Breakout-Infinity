@@ -49,7 +49,7 @@ h1{font-size:22px;margin:0 0 20px;letter-spacing:.3px;display:flex;align-items:c
   background:#eff6ff;border-radius:5px;padding:2px 9px;white-space:nowrap}
 .contact:hover,.contact.on{background:#dbeafe}
 .contact i{font-style:normal;font-size:10px;opacity:.7;margin-left:2px}
-.menu-panel{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:242px;
+.menu-panel{display:none;position:absolute;right:0;max-width:calc(100vw - 24px);top:calc(100% + 7px);min-width:242px;
   background:var(--card);border:1px solid var(--line);border-radius:10px;
   box-shadow:0 8px 24px rgba(0,0,0,.11);padding:6px;z-index:30;text-align:left;letter-spacing:0}
 .menu-panel.open{display:block}
@@ -160,7 +160,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
 <div class="wrap">
   <div class="credit">
     <span class="who">本工具由<b class="brand">「繁星攻略组」</b>提供</span>
-    <span class="ver" id="verBadge">V1.6.8</span>
+    <span class="ver" id="verBadge">V1.6.9</span>
     <span class="licwrap"><a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a><span class="lic2">· 非商业转载须署名</span></span>
     <button class="upd" id="btnCheckUpd" type="button">检查更新</button>
     <span class="updmsg" id="updMsg"></span>
@@ -261,7 +261,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
   </div>
 
   <div class="foot">
-    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.8</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
+    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.9</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
     © 2026 繁星攻略组 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 转载请保留署名与仓库链接
   </div>
 </div>
@@ -274,7 +274,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.6.8';
+const MY_VER   = 'V1.6.9';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
