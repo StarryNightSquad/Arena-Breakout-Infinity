@@ -160,7 +160,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
 <div class="wrap">
   <div class="credit">
     <span class="who">本工具由<b class="brand">「繁星攻略组」</b>提供</span>
-    <span class="ver" id="verBadge">V1.6.13</span>
+    <span class="ver" id="verBadge">V1.6.14</span>
     <span class="licwrap"><a class="lic" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a><span class="lic2">· 非商业转载须署名</span></span>
     <button class="upd" id="btnCheckUpd" type="button">检查更新</button>
     <span class="updmsg" id="updMsg"></span>
@@ -224,8 +224,8 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
     <div class="scroll">
       <table id="table">
         <thead><tr>
-          <th>命中数</th><th>当前耐久</th><th>耐久%</th>
-          <th>穿甲伤害</th><th>穿手穿甲伤害</th><th>结果</th>
+          <th>累计命中数</th><th>当前耐久</th><th>耐久%</th>
+          <th>穿甲伤害</th><th>穿手穿甲伤害</th><th>本次击穿概率</th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -234,7 +234,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
       <span><i class="dot" style="background:var(--red)"></i>击穿</span>
       <span><i class="dot" style="background:#9ca3af"></i>未击穿（钝伤）</span>
       <span>同一距离下击穿伤害固定；拖动距离会变</span>
-      <span><b>碎甲那一发仍按护甲减伤</b>，只有耐久归零<span style="color:#b45309">之后</span>再受击才无减伤</span>
+      <span><b>黄底行是碎甲那一发</b>（耐久归零），仍按护甲减伤；只有下一发起才无减伤</span>
       <span>本表按头 / 胸（毁甲 1.0）推演；打腹部与四肢毁甲 ×0.3</span>
     </div>
   </div>
@@ -261,7 +261,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
   </div>
 
   <div class="foot">
-    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.13</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
+    <b>繁星攻略组 · 暗区突围穿甲计算器 V1.6.14</b> · 单文件离线可用，不联网也能算（仅「检查更新」需要网络）<br>
     © 2026 繁星攻略组 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> · 转载请保留署名与仓库链接
   </div>
 </div>
@@ -274,7 +274,7 @@ const DATA = {"b":[[".338 Lapua Mag","UPZ",42,110,29.5,1.0,0.082,0.88,0,4],[".33
 
 
 
-const MY_VER   = 'V1.6.13';
+const MY_VER   = 'V1.6.14';
 const REPO     = 'StarryNightSquad/Arena-Breakout-Infinity';   
 const UPD_KEY  = '穿甲计算器';               
 
@@ -663,9 +663,8 @@ function calc(){
     
     const willBreak = !broken && per > 0 && cur - per <= 0.01;
     const tag = broken ? '<span class="tag t-b">护甲失效</span>'
-              : willBreak ? '<span class="tag t-n">碎甲</span>'
-              : p >= 1 ? '<span class="tag t-b">必穿</span>'
-              : p <= 0 ? '<span class="tag t-n">不穿</span>'
+              : p >= 1 ? '<span class="tag t-b">100.0%</span>'
+              : p <= 0 ? '<span class="tag t-n">0.0%</span>'
               : `<span class="tag t-p">${(p * 100).toFixed(1)}%</span>`;
     
     const penDmg  = p > 0 ? hit : 0;
