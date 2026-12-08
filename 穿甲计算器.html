@@ -234,7 +234,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
       <span><i class="dot" style="background:var(--red)"></i>击穿</span>
       <span><i class="dot" style="background:#9ca3af"></i>未击穿（钝伤）</span>
       <span>同一距离下击穿伤害固定；拖动距离会变</span>
-      <span><b>第 1 发按当前耐久判定</b>：满耐久时概率为 0；黄底行是打碎甲的那一发，仍按护甲减伤，下一发起才无减伤</span>
+      <span><b>击穿概率按命中前耐久计算</b>：第 1 发面对满耐久（概率 0），此后随耐久下降而上升；黄底行是打碎甲的那一发，仍按护甲减伤，再下一发才无减伤</span>
       <span>本表按头 / 胸（毁甲 1.0）推演；打腹部与四肢毁甲 ×0.3</span>
     </div>
   </div>
@@ -651,33 +651,44 @@ function calc(){
     `<div class="m${i === 0 ? ' hl' : ''}"><div class="k">${m[0]}</div><div class="v">${m[1]}</div><div class="n">${m[2]}</div></div>`
   ).join('');
 
-  let rows = '', cur = dcur, n = 0;   
+  let rows = '', cur = dcur, n = 0, prevR = null;
   while (n < 60){
-    const broken = cur <= 0.01;              
+    const broken = cur <= 0.01;
     const r = broken ? 0 : cur / dmax;
-    const S = effArmor(anti, r);
-    const Kp = penEff - S;
-    const p = broken ? 1 : prob(-Kp, lv, r, pCode);
-    const f = broken ? 1.0 : fDmg;
+
+    // 耐久列 = 打完这一发后的剩余值；击穿概率 = 命中前耐久（上一行）算出的值
+    let p, tag;
+    if (n === 0){
+      p = broken ? 1 : 0;
+      tag = broken ? '<span class="tag t-b">护甲失效</span>' : '<span class="tag t-n">0.0%</span>';
+    } else if (prevR <= 0){
+      p = 1;
+      tag = '<span class="tag t-b">护甲失效</span>';
+    } else {
+      const Sprev = effArmor(anti, prevR);
+      p = prob(Sprev - penEff, lv, prevR, pCode);
+      tag = p >= 1 ? '<span class="tag t-b">100.0%</span>'
+          : p <= 0 ? '<span class="tag t-n">0.0%</span>'
+          : `<span class="tag t-p">${(p * 100).toFixed(1)}%</span>`;
+    }
+
+    const justBroke = broken && prevR > 0;   // 这一发打碎了甲
+    const f = (n > 0 && prevR <= 0) ? 1.0 : fDmg;
     const hit = base * f;
-    
-    const willBreak = !broken && per > 0 && cur - per <= 0.01;
-    const tag = broken ? '<span class="tag t-b">护甲失效</span>'
-              : p >= 1 ? '<span class="tag t-b">100.0%</span>'
-              : p <= 0 ? '<span class="tag t-n">0.0%</span>'
-              : `<span class="tag t-p">${(p * 100).toFixed(1)}%</span>`;
-    
     const penDmg  = p > 0 ? hit : 0;
-    
     const thruDmg = (p > 0 && bodyProb > 0) ? hit * throughF : 0;
-    rows += `<tr${willBreak ? ' class="last-intact"' : ''}>
-      <td>${n + 1}</td><td>${broken ? 0 : (cur < 10 ? cur.toFixed(2) : cur.toFixed(1))}</td><td>${(r * 100).toFixed(1)}%</td>
+
+    rows += `<tr${justBroke ? ' class="last-intact"' : ''}>
+      <td>${n}</td><td>${broken ? 0 : (cur < 10 ? cur.toFixed(2) : cur.toFixed(1))}</td><td>${(r * 100).toFixed(1)}%</td>
       <td>${penDmg.toFixed(2)}</td>
       <td>${thruDmg > 0 ? thruDmg.toFixed(2) : '0'}</td>
       <td>${tag}</td>
     </tr>`;
-    if (broken || per <= 0) break;   
-    cur -= per;
+
+    if (per <= 0) break;
+    if (broken && prevR <= 0) break;
+    cur = Math.max(0, cur - per);
+    prevR = r;
     n++;
   }
   document.querySelector('#table tbody').innerHTML = rows;
