@@ -234,7 +234,7 @@ button.mi{width:100%;text-align:left;background:none;border:0;font:inherit;curso
       <span><i class="dot" style="background:var(--red)"></i>击穿</span>
       <span><i class="dot" style="background:#9ca3af"></i>未击穿（钝伤）</span>
       <span>同一距离下击穿伤害固定；拖动距离会变</span>
-      <span><b>黄底行是碎甲那一发</b>（耐久归零），仍按护甲减伤；只有下一发起才无减伤</span>
+      <span><b>第 1 发按当前耐久判定</b>：满耐久时概率为 0；黄底行是打碎甲的那一发，仍按护甲减伤，下一发起才无减伤</span>
       <span>本表按头 / 胸（毁甲 1.0）推演；打腹部与四肢毁甲 ×0.3</span>
     </div>
   </div>
@@ -671,7 +671,7 @@ function calc(){
     
     const thruDmg = (p > 0 && bodyProb > 0) ? hit * throughF : 0;
     rows += `<tr${willBreak ? ' class="last-intact"' : ''}>
-      <td>${n}</td><td>${broken ? 0 : (cur < 10 ? cur.toFixed(2) : cur.toFixed(1))}</td><td>${(r * 100).toFixed(1)}%</td>
+      <td>${n + 1}</td><td>${broken ? 0 : (cur < 10 ? cur.toFixed(2) : cur.toFixed(1))}</td><td>${(r * 100).toFixed(1)}%</td>
       <td>${penDmg.toFixed(2)}</td>
       <td>${thruDmg > 0 ? thruDmg.toFixed(2) : '0'}</td>
       <td>${tag}</td>
