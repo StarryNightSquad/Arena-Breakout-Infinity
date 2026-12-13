@@ -227,6 +227,14 @@ function renderCont(c){
 
 // 展开全部 / 切换表
 out.addEventListener('click', e => {
+  const ex = e.target.closest('[data-ex]');
+  if(ex){
+    mode = 'item';
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.m === 'item'));
+    input.value = ex.dataset.ex;
+    render();
+    return;
+  }
   const m = e.target.closest('.more');
   if(m){
     const c = m.dataset.more;
@@ -276,8 +284,16 @@ out.addEventListener('click', e => {
 function render(){
   const q = input.value.trim();
   if(!q){
-    meta.textContent = '';
-    out.innerHTML = '<div class="hint">在上方搜索框输入物品名 / 物品ID / 容器名。<br>「物品 → 容器」：这件东西可能出现在哪些容器；「容器 → 物品」：这个容器能产出哪些东西。<br>点击容器条目下的难度标签可切换展开的产出表。</div>';
+    if(mode === 'item'){
+      meta.textContent = '';
+      out.innerHTML = '<div class="hint">在上方搜索框输入物品名 / 物品ID / 容器名，或点例子直接查：<br>'
+        + ['玉米片','机密文件','AKM','红色火药','战术耳机','G3'].map(x => '<span class="chip clk" data-ex="'+x+'">'+x+'</span>').join(' ')
+        + '<br>「物品 → 容器」：这件东西可能出现在哪些容器；「容器 → 物品」：这个容器能产出哪些东西。</div>';
+    } else {
+      const cs = Object.keys(CONTS);
+      meta.textContent = '全部容器类型 ' + cs.length + ' 种 · 点击容器条目下的难度标签展开产出列表';
+      out.innerHTML = cs.map(renderCont).join('');
+    }
     return;
   }
   if(mode === 'item'){
