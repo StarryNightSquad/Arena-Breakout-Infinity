@@ -194,6 +194,44 @@ function renderItem(it){
 }
 
 // ── 渲染：容器 → 物品 ─────────────────────────────
+function listHtml(c, lid, full){
+  const ids = CONTS[c].lid[lid] || [];
+  const nm = i => {
+    const n = NAMES[i] || [String(i)];
+    return '<span class="it" data-item="'+i+'">'+esc(n[0])+tierHtml(n[2]||0)+'</span>';
+  };
+  const head = '<span class="dim">['+(LINFO[lid] ? LINFO[lid].map+'·'+LINFO[lid].label : lid)+'（共 '+ids.length+' 种）]</span><br>';
+  if(full || ids.length <= 60){
+    return head + ids.map(nm).join('<span class="sep"> · </span>')
+      + (ids.length > 60 ? '<br><span class="more" data-more="'+c+'">收起 …</span>' : '');
+  }
+  return head + ids.slice(0, 60).map(nm).join('<span class="sep"> · </span>')
+    + '<br><span class="more" data-more="'+c+'">展开全部 '+ids.length+' 种 …</span>';
+}
+function toggleList(c, lid){
+  const el = document.getElementById('il_'+c);
+  if(!el) return;
+  const cur = el.dataset.lidOpen || '';
+  const full = el.dataset.full === '1';
+  if(lid === null){            // 「展开全部/收起」按钮：同表切换全量与前 60
+    if(!cur) return;
+    el.dataset.full = full ? '0' : '1';
+    el.innerHTML = listHtml(c, cur, !full);
+    el.classList.add('open');
+    return;
+  }
+  if(el.classList.contains('open') && cur === lid){   // 再点同一标签 = 收起
+    el.classList.remove('open');
+    el.dataset.lidOpen = '';
+    el.dataset.full = '0';
+    return;
+  }
+  el.innerHTML = listHtml(c, lid, false);
+  el.dataset.lidOpen = lid;
+  el.dataset.full = '0';
+  el.classList.add('open');
+}
+
 function renderCont(c){
   const info = CONTS[c];
   const lids = Object.keys(info.lid);
@@ -203,21 +241,7 @@ function renderCont(c){
     const i = LINFO[lid];
     head += '<span class="lid">'+(i ? i.map+'·'+i.label : lid)+'：'+n+' 种</span>';
   }
-  let list = '<div class="itemlist" id="il_'+c+'">';
-  // 默认展开产出最多的那张表
-  let best = lids[0] || '';
-  let bestN = -1;
-  for(const lid of lids) if(info.lid[lid].length > bestN){bestN = info.lid[lid].length; best = lid;}
-  if(best){
-    const ids = info.lid[best];
-    const shown = ids.slice(0, 60).map(id => {
-      const nm = NAMES[id] || [String(id)];
-      return '<span class="it" data-item="'+id+'">'+esc(nm[0])+tierHtml(nm[2]||0)+'</span>';
-    }).join('<span class="sep"> · </span>');
-    list += '<span class="dim">['+(LINFO[best] ? LINFO[best].map+'·'+LINFO[best].label : best)+'</span>（共 '+ids.length+' 种，点击上方其他标签再展开）<span class="dim">]</span><br>' + shown;
-    if(ids.length > 60) list += '<br><span class="more" data-more="'+c+'">展开全部 '+ids.length+' 种 …</span>';
-  }
-  list += '</div>';
+  let list = '<div class="itemlist" id="il_'+c+'"></div>';
   return '<div class="row"><span class="name">'+esc(CONT_NAME[c])+'</span>'
     + '<span class="asset">'+c+'</span>'
     + '<div class="where">'+head+'</div>'
@@ -237,30 +261,13 @@ out.addEventListener('click', e => {
   }
   const m = e.target.closest('.more');
   if(m){
-    const c = m.dataset.more;
-    const el = document.getElementById('il_'+c);
-    const info = CONTS[c];
-    const lids = Object.keys(info.lid);
-    let best = lids[0], bestN = -1;
-    for(const lid of lids) if(info.lid[lid].length > bestN){bestN = info.lid[lid].length; best = lid;}
-    const ids = info.lid[best];
-    el.innerHTML = ids.map(id => {
-      const nm = NAMES[id] || [String(id)];
-      return '<span class="it" data-item="'+id+'">'+esc(nm[0])+tierHtml(nm[2]||0)+'</span>';
-    }).join('<span class="sep"> · </span>');
+    toggleList(m.dataset.more, null);
     return;
   }
   const lt = e.target.closest('[data-lid]');
   if(lt){
     const [c, lid] = lt.dataset.lid.split('|');
-    const el = document.getElementById('il_'+c);
-    const ids = CONTS[c].lid[lid] || [];
-    el.innerHTML = '<span class="dim">['+(LINFO[lid] ? LINFO[lid].map+'·'+LINFO[lid].label : lid)+'（共 '+ids.length+' 种）]</span><br>'
-      + ids.map(id => {
-        const nm = NAMES[id] || [String(id)];
-        return '<span class="it" data-item="'+id+'">'+esc(nm[0])+tierHtml(nm[2]||0)+'</span>';
-      }).join('<span class="sep"> · </span>');
-    el.classList.add('open');
+    toggleList(c, lid);
     return;
   }
   const chip = e.target.closest('[data-cont]');
