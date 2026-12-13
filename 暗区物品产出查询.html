@@ -91,7 +91,7 @@ input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(180,83,9,.10)}
 <b>地图名标注说明</b>：农场 / 山谷 / 电视台为确证；北部山区（内部名 Lake）、前线要塞（内部名 Armory）、机场（内部名 Terminal）依据官方公告推断；无对应官方名的模式保留内部名。</div>
 
 <div class="bar">
-  <input id="q" placeholder="输入物品名、物品ID 或容器名…（如 玉米片 / 404020015 / 大型武器箱）" autofocus>
+  <input id="q" placeholder="筛选：输入物品名、物品ID 或容器名…（如 玉米片 / 404020015 / 大型武器箱）；留空显示全部" autofocus>
   <div class="tabs">
     <div class="tab on" data-m="item">物品 → 容器</div>
     <div class="tab" data-m="cont">容器 → 物品</div>
@@ -251,14 +251,6 @@ function renderCont(c){
 
 // 展开全部 / 切换表
 out.addEventListener('click', e => {
-  const ex = e.target.closest('[data-ex]');
-  if(ex){
-    mode = 'item';
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.m === 'item'));
-    input.value = ex.dataset.ex;
-    render();
-    return;
-  }
   const m = e.target.closest('.more');
   if(m){
     toggleList(m.dataset.more, null);
@@ -290,26 +282,13 @@ out.addEventListener('click', e => {
 
 function render(){
   const q = input.value.trim();
-  if(!q){
-    if(mode === 'item'){
-      meta.textContent = '';
-      out.innerHTML = '<div class="hint">在上方搜索框输入物品名 / 物品ID / 容器名，或点例子直接查：<br>'
-        + ['玉米片','机密文件','AKM','红色火药','战术耳机','G3'].map(x => '<span class="chip clk" data-ex="'+x+'">'+x+'</span>').join(' ')
-        + '<br>「物品 → 容器」：这件东西可能出现在哪些容器；「容器 → 物品」：这个容器能产出哪些东西。</div>';
-    } else {
-      const cs = Object.keys(CONTS);
-      meta.textContent = '全部容器类型 ' + cs.length + ' 种 · 点击容器条目下的难度标签展开产出列表';
-      out.innerHTML = cs.map(renderCont).join('');
-    }
-    return;
-  }
   if(mode === 'item'){
-    const items = findItems(q);
-    meta.textContent = '匹配物品 ' + items.length + ' 种';
+    const items = q ? findItems(q) : ITEMS;
+    meta.textContent = (q ? '匹配物品 ' : '全部物品 ') + items.length + ' 种';
     out.innerHTML = items.map(renderItem).join('') || '<div class="hint">没有匹配的物品。</div>';
   } else {
-    const cs = findConts(q);
-    meta.textContent = '匹配容器 ' + cs.length + ' 种';
+    const cs = q ? findConts(q) : Object.keys(CONTS);
+    meta.textContent = (q ? '匹配容器 ' : '全部容器类型 ') + cs.length + ' 种 · 点击容器条目下的难度标签展开产出列表';
     out.innerHTML = cs.map(renderCont).join('') || '<div class="hint">没有匹配的容器。</div>';
   }
 }
